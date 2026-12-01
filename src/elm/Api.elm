@@ -1,7 +1,5 @@
 module Api exposing
-    ( communityInvite
-    , getBalances
-    , getFromBlockchain
+    ( getBalances
     , uploadImage
     )
 
@@ -11,7 +9,6 @@ import File exposing (File)
 import Http
 import Json.Decode as Decode
 import Json.Decode.Pipeline
-import Json.Encode as Encode
 import Session.Shared exposing (Shared)
 import Time
 import Url.Builder exposing (QueryParameter)
@@ -51,15 +48,6 @@ blockchainUrl { endpoints } paths queryParams =
         queryParams
 
 
-getFromBlockchain : Shared -> Eos.TableQuery -> Decode.Decoder a -> (Result Http.Error a -> msg) -> Cmd msg
-getFromBlockchain shared query decoder toMsg =
-    Http.post
-        { url = blockchainUrl shared [ "chain", "get_table_rows" ] []
-        , body = Eos.encodeTableQuery query |> Http.jsonBody
-        , expect = Http.expectJson toMsg decoder
-        }
-
-
 
 -- METHODS
 -- Community
@@ -87,21 +75,5 @@ uploadImage shared file toMsg =
                 [ Http.filePart "file" file ]
         , expect =
             Decode.at [ "data" ] Decode.string
-                |> Http.expectJson toMsg
-        }
-
-
-communityInvite : Shared -> Eos.Symbol -> Eos.Name -> (Result Http.Error String -> msg) -> Cmd msg
-communityInvite shared symbol inviter toMsg =
-    Http.post
-        { url = backendUrl shared [ "invite" ] []
-        , body =
-            Encode.object
-                [ ( "creator_id", Eos.encodeName inviter )
-                , ( "community_id", Eos.symbolToString symbol |> Encode.string )
-                ]
-                |> Http.jsonBody
-        , expect =
-            Decode.at [ "data", "id" ] Decode.string
                 |> Http.expectJson toMsg
         }

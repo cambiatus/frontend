@@ -134,7 +134,6 @@ type BreadcrumbType
     | DebugBreadcrumb
     | ErrorBreadcrumb
     | InfoBreadcrumb
-    | QueryBreadcrumb
 
 
 {-| An event is what we actually send to our backend. Descriptive messages, tags and
@@ -461,9 +460,6 @@ breadcrumbTypeToString breadcrumbType =
 
         InfoBreadcrumb ->
             "info"
-
-        QueryBreadcrumb ->
-            "query"
 
 
 encodeContext : Context -> Encode.Value

@@ -1,7 +1,6 @@
 module Token exposing
     ( CreateTokenData
     , ExpiryOptsData
-    , Model
     , TokenType(..)
     , UpdateTokenData
     , createTokenDataDecoder
@@ -9,31 +8,18 @@ module Token exposing
     , encodeExpiryOpts
     , encodeUpdateTokenData
     , expiryOptsDataDecoder
-    , getToken
     , updateTokenDataDecoder
     )
 
-import Api
 import Eos
 import Eos.Account as Eos
-import Http
 import Json.Decode as Decode exposing (Decoder)
 import Json.Decode.Pipeline exposing (required)
 import Json.Encode as Encode exposing (Value)
-import Session.Shared exposing (Shared)
 
 
 
 -- TYPES
-
-
-type alias Model =
-    { supply : Eos.Asset
-    , maxSupply : Eos.Asset
-    , minBalance : Eos.Asset
-    , issuer : Eos.Name
-    , type_ : TokenType
-    }
 
 
 type alias CreateTokenData =
@@ -65,16 +51,6 @@ type TokenType
 
 
 -- ENCODING AND DECODING
-
-
-decoder : Decoder Model
-decoder =
-    Decode.succeed Model
-        |> required "supply" Eos.decodeAsset
-        |> required "max_supply" Eos.decodeAsset
-        |> required "min_balance" Eos.decodeAsset
-        |> required "issuer" Eos.nameDecoder
-        |> required "type" tokenTypeDecoder
 
 
 encodeUpdateTokenData : UpdateTokenData -> Value
@@ -154,21 +130,6 @@ expiryOptsDataDecoder =
 
 
 -- HTTP
-
-
-getToken : Shared -> Eos.Symbol -> (Result Http.Error Model -> msg) -> Cmd msg
-getToken shared symbol toMsg =
-    Api.getFromBlockchain shared
-        { code = shared.contracts.token
-        , scope = Eos.symbolToSymbolCodeString symbol
-        , table = "stat"
-        , limit = 1
-        }
-        (Decode.field "rows" (Decode.index 0 decoder))
-        toMsg
-
-
-
 -- UTILS
 
 

@@ -7,7 +7,6 @@ module Session.LoggedIn exposing
     , Page(..)
     , Resource(..)
     , addFeedback
-    , codeOfConductUrl
     , hasPermissions
     , init
     , initLogin
@@ -17,7 +16,6 @@ module Session.LoggedIn exposing
     , maybeInitWith
     , msgToString
     , mutation
-    , permissions
     , profile
     , query
     , subscriptions
@@ -602,6 +600,15 @@ viewPageBody ({ shared } as model) profile_ page content =
             , PaymentHistory
             , ViewTransfer
             , Join
+
+            -- Screens that moved to the new app only show `Page.MovedToApp`
+            , Dashboard
+            , CommunityAbout
+            , CommunityObjectives
+            , Claim
+            , ProfileClaims
+            , Transfer
+            , Analysis
             ]
 
         viewKycRestriction =
@@ -1271,7 +1278,6 @@ type External msg
     | ShowFeedback Feedback.Status String
     | HideFeedback
     | ShowCodeOfConductModal
-    | ExternalActionMsg Action.Msg
     | ChangedPin String
 
 
@@ -1682,9 +1688,6 @@ mapExternal mapFn msg =
         ShowCodeOfConductModal ->
             ShowCodeOfConductModal
 
-        ExternalActionMsg subMsg ->
-            ExternalActionMsg subMsg
-
         ChangedPin newPin ->
             ChangedPin newPin
 
@@ -1860,9 +1863,6 @@ updateExternal externalMsg ({ shared } as model) =
 
         ShowCodeOfConductModal ->
             { defaultResult | model = { model | codeOfConductModalStatus = CodeOfConductShown } }
-
-        ExternalActionMsg subMsg ->
-            { defaultResult | cmd = Utils.spawnMessage (GotActionMsg subMsg) }
 
         ChangedPin newPin ->
             { defaultResult | model = { model | auth = Auth.changeLastKnownPin newPin model.auth } }
@@ -2960,15 +2960,6 @@ codeOfConductVersion =
 profile : Model -> Maybe Profile.Model
 profile model =
     RemoteData.toMaybe model.profile
-
-
-{-| All the permissions the logged in user has, through their roles
--}
-permissions : Model -> List Permission
-permissions model =
-    profile model
-        |> Maybe.map (.roles >> List.concatMap .permissions)
-        |> Maybe.withDefault []
 
 
 

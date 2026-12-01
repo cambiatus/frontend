@@ -5,13 +5,8 @@ module Profile.Contact exposing
     , Normalized
     , circularIcon
     , circularLinkWithGrayBg
-    , contactTypeTextColor
-    , contactTypeToIcon
-    , contactTypeToString
     , initMultiple
-    , initSingle
     , selectionSet
-    , toHref
     , unwrap
     , update
     , view
@@ -24,7 +19,6 @@ import Cambiatus.Object
 import Cambiatus.Object.Contact
 import Cambiatus.Object.User as User
 import Eos.Account as Eos
-import Form.Select
 import Form.Text
 import Graphql.Http
 import Graphql.Operation exposing (RootMutation)
@@ -62,14 +56,6 @@ type alias Model =
     }
 
 
-initSingle : Model
-initSingle =
-    { state = RemoteData.NotAsked
-    , kind = Single (initBasic defaultContactType)
-    , contactTypeToDelete = Nothing
-    }
-
-
 initMultiple : List Normalized -> Model
 initMultiple initialContacts =
     { state = RemoteData.NotAsked
@@ -93,8 +79,7 @@ initMultiple initialContacts =
 
 
 type Kind
-    = Single Basic
-    | Multiple (List Basic)
+    = Multiple (List Basic)
 
 
 type alias Basic =
@@ -193,11 +178,6 @@ type alias Contact =
     }
 
 
-defaultContactType : ContactType
-defaultContactType =
-    Whatsapp
-
-
 type alias Profile =
     { account : Eos.Name
     , contacts : List Normalized
@@ -227,7 +207,6 @@ type Msg
     | ClickedDeleteContact ContactType
     | ClosedDeleteModal
     | ConfirmedDeleteContact ContactType
-    | EnteredContactOption ContactType
     | ClickedSubmit
     | CompletedUpdateContact UpdatedData
     | CompletedDeleteContact UpdatedData
@@ -277,10 +256,6 @@ update msg model translators profileContacts =
             { model
                 | kind =
                     case model.kind of
-                        Single contact ->
-                            updateFn contact
-                                |> Single
-
                         Multiple contacts ->
                             updateIfContactType contactType updateFn contacts
                                 |> Multiple
@@ -288,19 +263,12 @@ update msg model translators profileContacts =
 
         feedbackScope =
             case model.kind of
-                Single _ ->
-                    "single"
-
                 Multiple _ ->
                     "multiple"
 
         currentFocusedFlag : ContactType -> SupportedCountry
         currentFocusedFlag contactType =
             case model.kind of
-                Single contact ->
-                    contact.focusedFlag
-                        |> Maybe.withDefault defaultCountry
-
                 Multiple contacts ->
                     contacts
                         |> List.filter (.contactType >> (==) contactType)
@@ -311,9 +279,6 @@ update msg model translators profileContacts =
         currentCountry : ContactType -> SupportedCountry
         currentCountry contactType =
             case model.kind of
-                Single contact ->
-                    contact.supportedCountry
-
                 Multiple contacts ->
                     contacts
                         |> List.filter (.contactType >> (==) contactType)
@@ -377,24 +342,6 @@ update msg model translators profileContacts =
             }
                 |> UR.init
                 |> UR.addExt (GotMutationRequest (mutation newContacts) CompletedDeleteContact)
-
-        EnteredContactOption option ->
-            case model.kind of
-                Single contact ->
-                    { model
-                        | kind =
-                            Single
-                                { contact
-                                    | contactType = option
-                                    , errors = Nothing
-                                    , contact = ""
-                                }
-                    }
-                        |> UR.init
-
-                Multiple _ ->
-                    model
-                        |> UR.init
 
         ClickedSubmit ->
             case submit translators model.kind of
@@ -546,11 +493,6 @@ updateIfContactType contactType fn contacts =
 submit : Translators -> Kind -> Result Kind (List Normalized)
 submit translators kind =
     case kind of
-        Single contact ->
-            submitSingle translators contact
-                |> Result.mapError Single
-                |> Result.map List.singleton
-
         Multiple contacts ->
             submitMultiple translators contacts
                 |> Result.mapError Multiple
@@ -601,26 +543,6 @@ view translators model =
     let
         submitText =
             (case model.kind of
-                Single contact ->
-                    case contact.contactType of
-                        Instagram ->
-                            "contact_form.username.submit"
-
-                        Telegram ->
-                            "contact_form.username.submit"
-
-                        Link ->
-                            "contact_form.link.submit"
-
-                        Email ->
-                            "contact_form.email.submit"
-
-                        Whatsapp ->
-                            "contact_form.phone.submit"
-
-                        Phone ->
-                            "contact_form.phone.submit"
-
                 Multiple _ ->
                     "contact_form.submit_multiple"
             )
@@ -663,11 +585,6 @@ view translators model =
             , onSubmit ClickedSubmit
             ]
             ((case model.kind of
-                Single contact ->
-                    [ viewContactTypeSelect translators contact.contactType
-                    , viewInput translators contact
-                    ]
-
                 Multiple contacts ->
                     List.map (viewInputWithBackground translators) contacts
              )
@@ -884,28 +801,6 @@ toHref (Normalized { contactType, contact }) =
             href contact
 
 
-contactTypeTextColor : ContactType -> String
-contactTypeTextColor contactType =
-    case contactType of
-        Phone ->
-            "text-phone"
-
-        Instagram ->
-            "text-instagram"
-
-        Telegram ->
-            "text-telegram"
-
-        Whatsapp ->
-            "text-whatsapp"
-
-        Email ->
-            "text-orange-300"
-
-        Link ->
-            "text-orange-300"
-
-
 viewInput : Translators -> Basic -> Html Msg
 viewInput translators basic =
     div [ class "flex space-x-4" ]
@@ -915,33 +810,6 @@ viewInput translators basic =
          else
             [ viewTextInput translators basic ]
         )
-
-
-viewContactTypeSelect : Translators -> ContactType -> Html Msg
-viewContactTypeSelect ({ t } as translators) contactType =
-    let
-        makeOption contactType_ =
-            { option = contactType_
-            , label = contactTypeToString translators contactType_
-            }
-    in
-    Form.Select.init
-        { label = t "contact_form.contact_type"
-        , id = "contact-type"
-        , optionToString = ContactType.toString
-        }
-        |> Form.Select.withOptions (List.map makeOption ContactType.list)
-        |> Form.Select.withContainerAttrs [ class "mb-10" ]
-        |> (\options ->
-                Form.Select.view options
-                    { onSelect = EnteredContactOption
-                    , onBlur = NoOp
-                    , value = contactType
-                    , error = text ""
-                    , hasError = False
-                    , isRequired = False
-                    }
-           )
 
 
 flagId : SupportedCountry -> ContactType -> String
@@ -1214,9 +1082,6 @@ addErrors errors basic =
 removeErrors : Kind -> Kind
 removeErrors kind =
     case kind of
-        Single contact ->
-            Single { contact | errors = Nothing }
-
         Multiple contacts ->
             List.map (\contact -> { contact | errors = Nothing }) contacts
                 |> Multiple
@@ -1227,9 +1092,6 @@ isMultiple kind =
     case kind of
         Multiple _ ->
             True
-
-        Single _ ->
-            False
 
 
 

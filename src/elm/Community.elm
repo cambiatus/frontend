@@ -37,7 +37,6 @@ import Cambiatus.Object.Community as Community
 import Cambiatus.Object.CommunityPreview as CommunityPreview
 import Cambiatus.Object.Exists
 import Cambiatus.Object.Invite as Invite
-import Cambiatus.Object.Objective as Objective
 import Cambiatus.Object.Subdomain as Subdomain
 import Cambiatus.Object.Upload as Upload
 import Cambiatus.Object.User as Profile
@@ -151,10 +150,7 @@ variants they can use to do so:
 
 -}
 type Field
-    = ObjectivesField
-    | UploadsField
-    | MembersField
-    | NewsField
+    = UploadsField
     | ShopCategoriesField
 
 
@@ -164,10 +160,7 @@ constructor's name should be the name of the field followed by `Value`, and
 should hold the actual value of that field (e.g. `ObjectivesValue (List Objetive)`).
 -}
 type FieldValue
-    = ObjectivesValue (List Objective)
-    | UploadsValue (List String)
-    | MembersValue (List Profile.Minimal)
-    | NewsValue (List Community.News.Model)
+    = UploadsValue (List String)
     | ShopCategories (List Shop.Category.Tree)
 
 
@@ -198,17 +191,8 @@ getField remoteDataModel accessor =
 setFieldValue : FieldValue -> Model -> Model
 setFieldValue fieldValue model =
     case fieldValue of
-        ObjectivesValue objectives ->
-            { model | objectives = RemoteData.Success objectives }
-
         UploadsValue uploads ->
             { model | uploads = RemoteData.Success uploads }
-
-        MembersValue members ->
-            { model | members = members }
-
-        NewsValue news ->
-            { model | news = RemoteData.Success news }
 
         ShopCategories categories ->
             { model | shopCategories = RemoteData.Success categories }
@@ -217,17 +201,8 @@ setFieldValue fieldValue model =
 setFieldAsLoading : Field -> Model -> Model
 setFieldAsLoading field model =
     case field of
-        ObjectivesField ->
-            { model | objectives = RemoteData.Loading }
-
         UploadsField ->
             { model | uploads = RemoteData.Loading }
-
-        MembersField ->
-            model
-
-        NewsField ->
-            { model | news = RemoteData.Loading }
 
         ShopCategoriesField ->
             { model | shopCategories = RemoteData.Loading }
@@ -236,17 +211,8 @@ setFieldAsLoading field model =
 isFieldLoading : Field -> Model -> Bool
 isFieldLoading field model =
     case field of
-        ObjectivesField ->
-            RemoteData.isLoading model.objectives
-
         UploadsField ->
             RemoteData.isLoading model.uploads
-
-        MembersField ->
-            False
-
-        NewsField ->
-            RemoteData.isLoading model.news
 
         ShopCategoriesField ->
             RemoteData.isLoading model.shopCategories
@@ -255,23 +221,10 @@ isFieldLoading field model =
 maybeFieldValue : Field -> Model -> Maybe FieldValue
 maybeFieldValue field model =
     case field of
-        ObjectivesField ->
-            model.objectives
-                |> RemoteData.toMaybe
-                |> Maybe.map ObjectivesValue
-
         UploadsField ->
             model.uploads
                 |> RemoteData.toMaybe
                 |> Maybe.map UploadsValue
-
-        MembersField ->
-            Just (MembersValue model.members)
-
-        NewsField ->
-            model.news
-                |> RemoteData.toMaybe
-                |> Maybe.map NewsValue
 
         ShopCategoriesField ->
             model.shopCategories
@@ -294,17 +247,6 @@ mergeFields loadedCommunity newCommunity =
 
 
 -- GraphQL
-
-
-communitiesSelectionSet : SelectionSet Metadata Cambiatus.Object.Community
-communitiesSelectionSet =
-    SelectionSet.succeed Metadata
-        |> with Community.name
-        |> with Community.description
-        |> with (Eos.symbolSelectionSet Community.symbol)
-        |> with (SelectionSet.withDefault Constants.defaultCommunityLogo Community.logo)
-        |> with (Eos.nameSelectionSet Community.creator)
-        |> with Community.memberCount
 
 
 communitySelectionSet : SelectionSet Model Cambiatus.Object.Community
@@ -373,21 +315,9 @@ newCommunitySubscription symbol =
 selectionSetForField : Field -> SelectionSet FieldValue Cambiatus.Object.Community
 selectionSetForField field =
     case field of
-        ObjectivesField ->
-            Community.objectives objectiveSelectionSet
-                |> SelectionSet.map ObjectivesValue
-
         UploadsField ->
             Community.uploads Upload.url
                 |> SelectionSet.map UploadsValue
-
-        MembersField ->
-            Community.members Profile.minimalSelectionSet
-                |> SelectionSet.map MembersValue
-
-        NewsField ->
-            Community.news Community.News.selectionSet
-                |> SelectionSet.map NewsValue
 
         ShopCategoriesField ->
             Shop.Category.treesSelectionSet Community.categories
@@ -433,17 +363,6 @@ type alias Objective =
     , community : Metadata
     , isCompleted : Bool
     }
-
-
-objectiveSelectionSet : SelectionSet Objective Cambiatus.Object.Objective
-objectiveSelectionSet =
-    SelectionSet.succeed Objective
-        |> with Action.objectiveIdSelectionSet
-        |> with (Markdown.selectionSet Objective.description)
-        |> with (Eos.nameSelectionSet Objective.creatorId)
-        |> with (Objective.actions identity Action.selectionSet)
-        |> with (Objective.community communitiesSelectionSet)
-        |> with Objective.isCompleted
 
 
 

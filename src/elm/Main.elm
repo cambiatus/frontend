@@ -15,31 +15,20 @@ import NewsMoved
 import Page exposing (Session)
 import Page.AdminMoved as AdminMoved
 import Page.ComingSoon as ComingSoon
-import Page.Community.About as CommunityAbout
 import Page.Community.Invite as Invite
 import Page.Community.New as CommunityEditor
-import Page.Community.Objectives as CommunityObjectives
 import Page.Community.Selector as CommunitySelector
-import Page.Community.Transfer as Transfer
-import Page.Dashboard as Dashboard
-import Page.Dashboard.Analysis as Analysis
-import Page.Dashboard.Claim as Claim
 import Page.Join as Join
 import Page.Login as Login
+import Page.MovedToApp as MovedToApp
 import Page.NotFound as NotFound
-import Page.Notification as Notification
-import Page.PaymentHistory as PaymentHistory
-import Page.Profile as Profile
 import Page.Profile.AddContact as ProfileAddContact
 import Page.Profile.AddKyc as ProfileAddKyc
-import Page.Profile.Claims as ProfileClaims
-import Page.Profile.Editor as ProfileEditor
 import Page.Register as Register
 import Page.Settings as Settings
 import Page.Shop as Shop
 import Page.Shop.Editor as ShopEditor
 import Page.Shop.Viewer as ShopViewer
-import Page.ViewTransfer as ViewTransfer
 import Ports
 import RemoteData
 import Route exposing (Route)
@@ -150,30 +139,19 @@ type Status
     | NotFound
     | ComingSoon
     | AdminMoved
-    | PaymentHistory PaymentHistory.Model
-    | CommunityAbout CommunityAbout.Model
-    | CommunityObjectives CommunityObjectives.Model
+    | MovedToApp MovedToApp.Screen
     | CommunityEditor CommunityEditor.Model
     | CommunitySelector CommunitySelector.Model
-    | Claim Int Int Claim.Model
-    | Notification Notification.Model
-    | Dashboard Dashboard.Model
     | Login (Maybe Route) Login.Model
-    | Profile Profile.Model
-    | ProfileEditor ProfileEditor.Model
     | ProfileAddKyc ProfileAddKyc.Model
-    | ProfileClaims ProfileClaims.Model
     | ProfileAddContact ProfileAddContact.Model
     | Register (Maybe String) (Maybe Route) Register.Model
     | Settings Settings.Model
     | Shop { owner : Maybe Eos.Account.Name, categories : List Shop.Category.Id } Shop.Model
     | ShopEditor (Maybe Shop.Id) ShopEditor.Model
     | ShopViewer Shop.Id ShopViewer.Model
-    | ViewTransfer Int ViewTransfer.Model
     | Invite Invite.Model
     | Join Join.Model
-    | Transfer Transfer.Model
-    | Analysis Analysis.Model
 
 
 
@@ -187,29 +165,17 @@ type Msg
     | GotJavascriptData Value
     | ClickedDismissNewAppBanner
     | GotPageMsg (Page.Msg Msg)
-    | GotNotificationMsg Notification.Msg
-    | GotCommunityAboutMsg CommunityAbout.Msg
-    | GotCommunityObjectivesMsg CommunityObjectives.Msg
     | GotCommunityEditorMsg CommunityEditor.Msg
-    | GotVerifyClaimMsg Claim.Msg
-    | GotDashboardMsg Dashboard.Msg
     | GotLoginMsg Login.Msg
-    | GotPaymentHistoryMsg PaymentHistory.Msg
-    | GotProfileMsg Profile.Msg
-    | GotProfileEditorMsg ProfileEditor.Msg
     | GotProfileAddKycMsg ProfileAddKyc.Msg
-    | GotProfileClaimsMsg ProfileClaims.Msg
     | GotProfileAddContactMsg ProfileAddContact.Msg
     | GotRegisterMsg Register.Msg
     | GotSettingsMsg Settings.Msg
     | GotShopMsg Shop.Msg
     | GotShopEditorMsg ShopEditor.Msg
     | GotShopViewerMsg ShopViewer.Msg
-    | GotViewTransferScreenMsg ViewTransfer.Msg
     | GotInviteMsg Invite.Msg
     | GotJoinMsg Join.Msg
-    | GotTransferMsg Transfer.Msg
-    | GotAnalysisMsg Analysis.Msg
 
 
 update : Msg -> Model -> ( Model, Cmd Msg )
@@ -340,64 +306,19 @@ update msg model =
                 >> updateLoggedInUResult Settings GotSettingsMsg model
                 |> withLoggedIn
 
-        ( GotPaymentHistoryMsg subMsg, PaymentHistory subModel ) ->
-            PaymentHistory.update subMsg subModel
-                >> updateLoggedInUResult PaymentHistory GotPaymentHistoryMsg model
-                |> withLoggedIn
-
         ( GotLoginMsg subMsg, Login maybeRedirect subModel ) ->
             Login.update subMsg subModel
                 >> updateGuestUResult (Login maybeRedirect) GotLoginMsg model
                 |> withGuest
-
-        ( GotNotificationMsg subMsg, Notification subModel ) ->
-            -- Will return a function expecting a LoggedIn Model
-            Notification.update subMsg subModel
-                -- will return a function expecting an UpdateResult
-                -- The composition operator will take the result of the above function and use as
-                -- an input for the below function
-                >> updateLoggedInUResult Notification GotNotificationMsg model
-                -- provides the above composed function with the LoggedInModel
-                |> withLoggedIn
-
-        ( GotCommunityAboutMsg subMsg, CommunityAbout subModel ) ->
-            CommunityAbout.update subMsg subModel
-                >> updateLoggedInUResult CommunityAbout GotCommunityAboutMsg model
-                |> withLoggedIn
-
-        ( GotCommunityObjectivesMsg subMsg, CommunityObjectives subModel ) ->
-            CommunityObjectives.update subMsg subModel
-                >> updateLoggedInUResult CommunityObjectives GotCommunityObjectivesMsg model
-                |> withLoggedIn
 
         ( GotCommunityEditorMsg subMsg, CommunityEditor subModel ) ->
             CommunityEditor.update subMsg subModel
                 >> updateLoggedInUResult CommunityEditor GotCommunityEditorMsg model
                 |> withLoggedIn
 
-        ( GotDashboardMsg subMsg, Dashboard subModel ) ->
-            Dashboard.update subMsg subModel
-                >> updateLoggedInUResult Dashboard GotDashboardMsg model
-                |> withLoggedIn
-
-        ( GotProfileMsg subMsg, Profile subModel ) ->
-            Profile.update subMsg subModel
-                >> updateLoggedInUResult Profile GotProfileMsg model
-                |> withLoggedIn
-
-        ( GotProfileEditorMsg subMsg, ProfileEditor subModel ) ->
-            ProfileEditor.update subMsg subModel
-                >> updateLoggedInUResult ProfileEditor GotProfileEditorMsg model
-                |> withLoggedIn
-
         ( GotProfileAddKycMsg subMsg, ProfileAddKyc subModel ) ->
             ProfileAddKyc.update subMsg subModel
                 >> updateLoggedInUResult ProfileAddKyc GotProfileAddKycMsg model
-                |> withLoggedIn
-
-        ( GotProfileClaimsMsg subMsg, ProfileClaims subModel ) ->
-            ProfileClaims.update subMsg subModel
-                >> updateLoggedInUResult ProfileClaims GotProfileClaimsMsg model
                 |> withLoggedIn
 
         ( GotProfileAddContactMsg subMsg, ProfileAddContact subModel ) ->
@@ -420,16 +341,6 @@ update msg model =
                 >> updatePageUResult (ShopViewer saleId) GotShopViewerMsg model
                 |> withSession
 
-        ( GotVerifyClaimMsg subMsg, Claim objectiveId actionId subModel ) ->
-            Claim.update subMsg subModel
-                >> updateLoggedInUResult (Claim objectiveId actionId) GotVerifyClaimMsg model
-                |> withLoggedIn
-
-        ( GotViewTransferScreenMsg subMsg, ViewTransfer transferId subModel ) ->
-            ViewTransfer.update subMsg subModel
-                >> updateLoggedInUResult (ViewTransfer transferId) GotViewTransferScreenMsg model
-                |> withLoggedIn
-
         ( GotInviteMsg subMsg, Invite subModel ) ->
             Invite.update model.session subMsg subModel
                 |> updateLoggedInUResult Invite GotInviteMsg model
@@ -437,16 +348,6 @@ update msg model =
         ( GotJoinMsg subMsg, Join subModel ) ->
             Join.update model.session subMsg subModel
                 |> updateLoggedInUResult Join GotJoinMsg model
-
-        ( GotTransferMsg subMsg, Transfer subModel ) ->
-            Transfer.update subMsg subModel
-                >> updateLoggedInUResult Transfer GotTransferMsg model
-                |> withLoggedIn
-
-        ( GotAnalysisMsg subMsg, Analysis subModel ) ->
-            Analysis.update subMsg subModel
-                >> updateLoggedInUResult Analysis GotAnalysisMsg model
-                |> withLoggedIn
 
         ( _, _ ) ->
             ( model
@@ -485,37 +386,9 @@ broadcast loggedIn broadcastMessage status =
     let
         maybeMsg =
             case status of
-                Dashboard _ ->
-                    Dashboard.receiveBroadcast broadcastMessage
-                        |> Maybe.map GotDashboardMsg
-
-                Transfer _ ->
-                    Transfer.receiveBroadcast broadcastMessage
-                        |> Maybe.map GotTransferMsg
-
-                ProfileClaims _ ->
-                    ProfileClaims.receiveBroadcast broadcastMessage
-                        |> Maybe.map GotProfileClaimsMsg
-
-                CommunityAbout _ ->
-                    CommunityAbout.receiveBroadcast broadcastMessage
-                        |> Maybe.map GotCommunityAboutMsg
-
-                CommunityObjectives _ ->
-                    CommunityObjectives.receiveBroadcast broadcastMessage
-                        |> Maybe.map GotCommunityObjectivesMsg
-
                 ProfileAddContact _ ->
                     ProfileAddContact.receiveBroadcast broadcastMessage
                         |> Maybe.map GotProfileAddContactMsg
-
-                ProfileEditor _ ->
-                    ProfileEditor.receiveBroadcast broadcastMessage
-                        |> Maybe.map GotProfileEditorMsg
-
-                Profile _ ->
-                    Profile.receiveBroadcast broadcastMessage
-                        |> Maybe.map GotProfileMsg
 
                 ShopEditor _ subModel ->
                     ShopEditor.receiveBroadcast loggedIn.shared.translators broadcastMessage subModel
@@ -532,10 +405,6 @@ broadcast loggedIn broadcastMessage status =
                 Join _ ->
                     Join.receiveBroadcast broadcastMessage
                         |> Maybe.map GotJoinMsg
-
-                PaymentHistory _ ->
-                    PaymentHistory.receiveBroadcast broadcastMessage
-                        |> Maybe.map GotPaymentHistoryMsg
 
                 _ ->
                     Nothing
@@ -849,31 +718,14 @@ statusToRoute status session =
         AdminMoved ->
             Nothing
 
-        PaymentHistory subModel ->
-            subModel.recipientProfile.account
-                |> Route.PaymentHistory
-                |> Just
-
-        CommunityAbout _ ->
-            Just Route.CommunityAbout
-
-        CommunityObjectives _ ->
-            Just (Route.CommunityObjectives Route.WithNoObjectiveSelected)
+        MovedToApp _ ->
+            Nothing
 
         CommunityEditor _ ->
             Just Route.NewCommunity
 
         CommunitySelector subModel ->
             Just (Route.CommunitySelector subModel.maybeRedirect)
-
-        Claim objectiveId actionId subModel ->
-            Just (Route.Claim objectiveId actionId subModel.claimId)
-
-        Notification _ ->
-            Just Route.Notification
-
-        Dashboard _ ->
-            Just Route.Dashboard
 
         Login maybeRedirect _ ->
             let
@@ -887,17 +739,8 @@ statusToRoute status session =
             in
             Just (Route.Login maybeInvitation maybeRedirect)
 
-        Profile subModel ->
-            Just (Route.Profile subModel.profileName)
-
-        ProfileEditor _ ->
-            Just Route.ProfileEditor
-
         ProfileAddKyc _ ->
             Just Route.ProfileAddKyc
-
-        ProfileClaims subModel ->
-            Just (Route.ProfileClaims subModel.accountString)
 
         ProfileAddContact _ ->
             Just Route.ProfileAddContact
@@ -922,20 +765,11 @@ statusToRoute status session =
         ShopViewer saleId _ ->
             Just (Route.ViewSale saleId)
 
-        ViewTransfer transferId _ ->
-            Just (Route.ViewTransfer transferId)
-
         Invite subModel ->
             Just (Route.Invite subModel.invitationId)
 
         Join subModel ->
             Just (Route.Join subModel.maybeRedirect)
-
-        Transfer subModel ->
-            Just (Route.Transfer subModel.maybeTo)
-
-        Analysis _ ->
-            Just Route.Analysis
 
 
 changeRouteTo : Maybe Route -> Model -> ( Model, Cmd Msg )
@@ -957,6 +791,9 @@ changeRouteTo maybeRoute model =
 
         noCmd model_ =
             ( model_, Cmd.none )
+
+        moved screen =
+            noCmd (updateStatus model (MovedToApp screen))
 
         addAfterLoginRedirect : Maybe Route -> Model -> Model
         addAfterLoginRedirect maybeRedirect model_ =
@@ -1139,60 +976,20 @@ changeRouteTo maybeRoute model =
         Just (Route.News config) ->
             ( model, Nav.load (NewsMoved.newsUrl shared.endpoints.api config.selectedNews) )
 
-        Just (Route.PaymentHistory accountName) ->
-            PaymentHistory.init accountName
-                >> updateStatusWith PaymentHistory GotPaymentHistoryMsg model
-                |> withLoggedIn (Route.PaymentHistory accountName)
-
         Just Route.Logout ->
             Page.logout
                 >> updateSessionWith GotPageMsg model
                 |> withLoggedIn Route.Dashboard
-
-        Just Route.Notification ->
-            Notification.init
-                >> updateLoggedInUResult Notification GotNotificationMsg model
-                |> withLoggedIn Route.Notification
-
-        Just (Route.Profile profileName) ->
-            (\loggedIn -> Profile.init loggedIn profileName)
-                >> updateLoggedInUResult Profile GotProfileMsg model
-                |> withLoggedIn (Route.Profile profileName)
-
-        Just Route.ProfileEditor ->
-            ProfileEditor.init
-                >> updateStatusWith ProfileEditor GotProfileEditorMsg model
-                |> withLoggedIn Route.ProfileEditor
 
         Just Route.ProfileAddKyc ->
             ProfileAddKyc.init
                 >> updateStatusWith ProfileAddKyc GotProfileAddKycMsg model
                 |> withLoggedIn Route.ProfileAddKyc
 
-        Just (Route.ProfileClaims account) ->
-            (\l -> ProfileClaims.init l account)
-                >> updateStatusWith ProfileClaims GotProfileClaimsMsg model
-                |> withLoggedIn (Route.ProfileClaims account)
-
         Just Route.ProfileAddContact ->
             ProfileAddContact.init
                 >> updateStatusWith ProfileAddContact GotProfileAddContactMsg model
                 |> withLoggedIn Route.ProfileAddContact
-
-        Just Route.Dashboard ->
-            Dashboard.init
-                >> updateStatusWith Dashboard GotDashboardMsg model
-                |> withLoggedIn Route.Dashboard
-
-        Just Route.CommunityAbout ->
-            CommunityAbout.init
-                >> updateLoggedInUResult CommunityAbout GotCommunityAboutMsg model
-                |> withLoggedIn Route.CommunityAbout
-
-        Just (Route.CommunityObjectives selectedObjective) ->
-            CommunityObjectives.init selectedObjective
-                >> updateLoggedInUResult CommunityObjectives GotCommunityObjectivesMsg model
-                |> withLoggedIn (Route.CommunityObjectives selectedObjective)
 
         Just Route.CommunitySettings ->
             noCmd (updateStatus model AdminMoved)
@@ -1252,11 +1049,6 @@ changeRouteTo maybeRoute model =
         Just Route.CommunitySettingsContacts ->
             noCmd (updateStatus model AdminMoved)
 
-        Just (Route.Claim objectiveId actionId claimId) ->
-            (\l -> Claim.init l claimId)
-                >> updateLoggedInUResult (Claim objectiveId actionId) GotVerifyClaimMsg model
-                |> withLoggedIn (Route.Claim objectiveId actionId claimId)
-
         Just (Route.Shop maybeFilter) ->
             (\l -> Shop.init l maybeFilter)
                 >> updateLoggedInUResult (Shop maybeFilter) GotShopMsg model
@@ -1299,10 +1091,41 @@ changeRouteTo maybeRoute model =
                 >> updatePageUResult (ShopViewer saleId) GotShopViewerMsg model
                 |> withSession (Route.ViewSale saleId)
 
-        Just (Route.ViewTransfer transferId) ->
-            (\l -> ViewTransfer.init l transferId)
-                >> updateLoggedInUResult (ViewTransfer transferId) GotViewTransferScreenMsg model
-                |> withLoggedIn (Route.ViewTransfer transferId)
+        Just (Route.PaymentHistory _) ->
+            moved MovedToApp.Wallet
+
+        Just Route.Notification ->
+            moved MovedToApp.Notifications
+
+        Just (Route.Profile _) ->
+            moved MovedToApp.Profile
+
+        Just Route.ProfileEditor ->
+            moved MovedToApp.ProfileEditor
+
+        Just (Route.ProfileClaims _) ->
+            moved MovedToApp.MyClaims
+
+        Just Route.Dashboard ->
+            moved MovedToApp.Home
+
+        Just Route.CommunityAbout ->
+            moved MovedToApp.About
+
+        Just (Route.CommunityObjectives _) ->
+            moved MovedToApp.Objectives
+
+        Just (Route.Claim _ _ _) ->
+            moved MovedToApp.Claim
+
+        Just (Route.ViewTransfer _) ->
+            moved MovedToApp.TransferDetails
+
+        Just (Route.Transfer _) ->
+            moved MovedToApp.TransferForm
+
+        Just Route.Analysis ->
+            moved MovedToApp.Review
 
         Just (Route.Invite invitationId) ->
             (\s -> Invite.init s invitationId)
@@ -1313,16 +1136,6 @@ changeRouteTo maybeRoute model =
             (\s -> Join.init s maybeRedirect)
                 >> updateStatusWith Join GotJoinMsg model
                 |> withSession (Route.Join maybeRedirect)
-
-        Just (Route.Transfer maybeTo) ->
-            (\l -> Transfer.init l maybeTo)
-                >> updateLoggedInUResult Transfer GotTransferMsg model
-                |> withLoggedIn (Route.Transfer maybeTo)
-
-        Just Route.Analysis ->
-            (\l -> Analysis.init l)
-                >> updateLoggedInUResult Analysis GotAnalysisMsg model
-                |> withLoggedIn Route.Analysis
 
 
 jsAddressToMsg : List String -> Value -> Maybe Msg
@@ -1335,14 +1148,6 @@ jsAddressToMsg address val =
         "GotLoginMsg" :: rAddress ->
             Maybe.map GotLoginMsg
                 (Login.jsAddressToMsg rAddress val)
-
-        "GotDashboardMsg" :: rAddress ->
-            Maybe.map GotDashboardMsg
-                (Dashboard.jsAddressToMsg rAddress val)
-
-        "GotCommunityAboutMsg" :: rAddress ->
-            Maybe.map GotCommunityAboutMsg
-                (CommunityAbout.jsAddressToMsg rAddress val)
 
         "GotCommunityEditorMsg" :: rAddress ->
             Maybe.map GotCommunityEditorMsg
@@ -1359,22 +1164,6 @@ jsAddressToMsg address val =
         "GotSettingsMsg" :: rAddress ->
             Maybe.map GotSettingsMsg
                 (Settings.jsAddressToMsg rAddress val)
-
-        "GotVerifyClaimMsg" :: rAddress ->
-            Maybe.map GotVerifyClaimMsg
-                (Claim.jsAddressToMsg rAddress val)
-
-        "GotTransferMsg" :: rAddress ->
-            Maybe.map GotTransferMsg
-                (Transfer.jsAddressToMsg rAddress val)
-
-        "GotAnalysisMsg" :: rAddress ->
-            Maybe.map GotAnalysisMsg
-                (Analysis.jsAddressToMsg rAddress val)
-
-        "GotProfileClaimsMsg" :: rAddress ->
-            Maybe.map GotProfileClaimsMsg
-                (ProfileClaims.jsAddressToMsg rAddress val)
 
         _ ->
             Nothing
@@ -1401,41 +1190,14 @@ msgToString msg =
         GotPageMsg subMsg ->
             "GotPageMsg" :: Page.msgToString subMsg
 
-        GotCommunityAboutMsg subMsg ->
-            "GotCommunityAboutMsg" :: CommunityAbout.msgToString subMsg
-
-        GotCommunityObjectivesMsg subMsg ->
-            "GotCommunityObjectivesMsg" :: CommunityObjectives.msgToString subMsg
-
         GotCommunityEditorMsg subMsg ->
             "GotCommunityEditorMsg" :: CommunityEditor.msgToString subMsg
-
-        GotVerifyClaimMsg subMsg ->
-            "GotVerifyClaimMsg" :: Claim.msgToString subMsg
-
-        GotNotificationMsg subMsg ->
-            "GotNotificationMsg" :: Notification.msgToString subMsg
-
-        GotDashboardMsg subMsg ->
-            "GotDashboardMsg" :: Dashboard.msgToString subMsg
 
         GotLoginMsg subMsg ->
             "GotLoginMsg" :: Login.msgToString subMsg
 
-        GotPaymentHistoryMsg subMsg ->
-            "GotPaymentHistoryMsg" :: PaymentHistory.msgToString subMsg
-
-        GotProfileMsg subMsg ->
-            "GotProfileMsg" :: Profile.msgToString subMsg
-
-        GotProfileEditorMsg subMsg ->
-            "GotProfileEditorMsg" :: ProfileEditor.msgToString subMsg
-
         GotProfileAddKycMsg subMsg ->
             "GotProfileAddKycMsg" :: ProfileAddKyc.msgToString subMsg
-
-        GotProfileClaimsMsg subMsg ->
-            "GotProfileClaimsMsg" :: ProfileClaims.msgToString subMsg
 
         GotProfileAddContactMsg subMsg ->
             "GotProfileAddContactMsg" :: ProfileAddContact.msgToString subMsg
@@ -1455,20 +1217,11 @@ msgToString msg =
         GotShopViewerMsg subMsg ->
             "GotShopViewerMsg" :: ShopViewer.msgToString subMsg
 
-        GotViewTransferScreenMsg subMsg ->
-            "GotViewTransferScreenMsg" :: ViewTransfer.msgToString subMsg
-
         GotInviteMsg subMsg ->
             "GotInviteMsg" :: Invite.msgToString subMsg
 
         GotJoinMsg subMsg ->
             "GotJoinMsg" :: Join.msgToString subMsg
-
-        GotTransferMsg subMsg ->
-            "GotTransferMsg" :: Transfer.msgToString subMsg
-
-        GotAnalysisMsg subMsg ->
-            "GotAnalysisMsg" :: Analysis.msgToString subMsg
 
 
 
@@ -1599,14 +1352,14 @@ viewStatus model =
         AdminMoved ->
             viewPage Guest.AdminMoved LoggedIn.AdminMoved (\_ -> Ignored) (AdminMoved.view model.session)
 
+        MovedToApp screen ->
+            viewPage Guest.AdminMoved (MovedToApp.loggedInPage screen) (\_ -> Ignored) (MovedToApp.view model.session model.url screen)
+
         Invite subModel ->
             viewPage Guest.Invite LoggedIn.Invite GotInviteMsg (Invite.view model.session subModel)
 
         Join subModel ->
             viewPage Guest.Join LoggedIn.Join GotJoinMsg (Join.view model.session subModel)
-
-        PaymentHistory subModel ->
-            viewLoggedIn subModel LoggedIn.PaymentHistory GotPaymentHistoryMsg PaymentHistory.view
 
         Register _ _ subModel ->
             viewGuest subModel Guest.Register GotRegisterMsg Register.view
@@ -1617,38 +1370,14 @@ viewStatus model =
         Login _ subModel ->
             viewGuest subModel Guest.Login GotLoginMsg Login.view
 
-        Notification subModel ->
-            viewLoggedIn subModel LoggedIn.Notification GotNotificationMsg Notification.view
-
-        CommunityAbout subModel ->
-            viewLoggedIn subModel LoggedIn.CommunityAbout GotCommunityAboutMsg CommunityAbout.view
-
-        CommunityObjectives subModel ->
-            viewLoggedIn subModel LoggedIn.CommunityObjectives GotCommunityObjectivesMsg CommunityObjectives.view
-
         CommunitySelector subModel ->
             viewLoggedIn subModel LoggedIn.CommunitySelector (\_ -> Ignored) CommunitySelector.view
 
         CommunityEditor subModel ->
             viewLoggedIn subModel LoggedIn.CommunityEditor GotCommunityEditorMsg CommunityEditor.view
 
-        Claim _ _ subModel ->
-            viewLoggedIn subModel LoggedIn.Claim GotVerifyClaimMsg Claim.view
-
-        Dashboard subModel ->
-            viewLoggedIn subModel LoggedIn.Dashboard GotDashboardMsg Dashboard.view
-
-        Profile subModel ->
-            viewLoggedIn subModel LoggedIn.Profile GotProfileMsg Profile.view
-
-        ProfileEditor subModel ->
-            viewLoggedIn subModel LoggedIn.ProfileEditor GotProfileEditorMsg ProfileEditor.view
-
         ProfileAddKyc subModel ->
             viewLoggedIn subModel LoggedIn.ProfileAddKyc GotProfileAddKycMsg ProfileAddKyc.view
-
-        ProfileClaims subModel ->
-            viewLoggedIn subModel LoggedIn.ProfileClaims GotProfileClaimsMsg ProfileClaims.view
 
         ProfileAddContact subModel ->
             viewLoggedIn subModel LoggedIn.ProfileAddContact GotProfileAddContactMsg ProfileAddContact.view
@@ -1661,12 +1390,3 @@ viewStatus model =
 
         ShopViewer _ subModel ->
             viewPage Guest.ShopViewer LoggedIn.ShopViewer GotShopViewerMsg (ShopViewer.view model.session subModel)
-
-        ViewTransfer _ subModel ->
-            viewLoggedIn subModel LoggedIn.ViewTransfer GotViewTransferScreenMsg ViewTransfer.view
-
-        Transfer subModel ->
-            viewLoggedIn subModel LoggedIn.Transfer GotTransferMsg Transfer.view
-
-        Analysis subModel ->
-            viewLoggedIn subModel LoggedIn.Analysis GotAnalysisMsg Analysis.view

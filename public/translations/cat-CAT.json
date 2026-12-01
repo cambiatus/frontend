@@ -1691,5 +1691,60 @@
     "notice": "On 8 December Cambiatus moves to the new app.",
     "action": "Open this page in the new app",
     "dismiss": "Close notice"
+  },
+  "moved_to_app": {
+    "eyebrow": "New app",
+    "account": "Same account. On this device, your usual **PIN** gets you in.",
+    "go": "Open in the new app",
+    "shop_hint": "The shop still works here.",
+    "shop_link": "Go to the shop",
+    "home": {
+      "title": "Your home is in the new app now",
+      "body": "Balance, transfers, actions and news, all in one place, lighter and faster."
+    },
+    "profile": {
+      "title": "Profiles now live in the new app",
+      "body": "See who's who in the community, with their offers and contributions."
+    },
+    "profile_editor": {
+      "title": "Edit your profile in the new app",
+      "body": "Photo, bio, contacts and address are all edited there now."
+    },
+    "notifications": {
+      "title": "Your notifications moved to the new app",
+      "body": "Everything that happened while you were away is waiting for you there."
+    },
+    "wallet": {
+      "title": "Your history moved to the new app",
+      "body": "Every transfer you sent and received, with clearer filters."
+    },
+    "transfer_form": {
+      "title": "Transfers are made in the new app",
+      "body": "Send to anyone in the community in a few taps."
+    },
+    "transfer_details": {
+      "title": "This transfer is in the new app",
+      "body": "Open it there to see the amount, the people and the message."
+    },
+    "claim": {
+      "title": "This claim is in the new app",
+      "body": "Open it there to follow its votes and its proof."
+    },
+    "my_claims": {
+      "title": "Your claims moved to the new app",
+      "body": "Follow every claim you made and how the vote is going."
+    },
+    "about": {
+      "title": "Get to know the community in the new app",
+      "body": "Its story, its currency and how to take part, all there now."
+    },
+    "objectives": {
+      "title": "Objectives and actions are in the new app",
+      "body": "Find an action, take part and claim your reward there."
+    },
+    "review": {
+      "title": "Claims are reviewed in the new app",
+      "body": "Vote on your community's claims there, one by one."
+    }
   }
 }

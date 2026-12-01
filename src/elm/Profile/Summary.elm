@@ -2,17 +2,11 @@ module Profile.Summary exposing
     ( Model
     , Msg
     , init
-    , initMany
     , msgToString
     , update
     , view
-    , withImageSize
-    , withNameBg
-    , withPreventScrolling
     , withRelativeSelector
     , withScrollSelector
-    , withoutName
-    , withoutYouLabel
     )
 
 import Avatar
@@ -67,12 +61,6 @@ init isLarge =
     }
 
 
-initMany : Bool -> Int -> List Model
-initMany isLarge amount =
-    init isLarge
-        |> List.repeat amount
-
-
 
 -- UPDATE
 
@@ -96,11 +84,6 @@ update msg model =
             { model | isExpanded = False }
 
 
-withPreventScrolling : View.Components.PreventScroll -> Model -> Model
-withPreventScrolling preventScrolling model =
-    { model | preventScrolling = preventScrolling }
-
-
 
 -- VIEW
 
@@ -113,26 +96,6 @@ withRelativeSelector relativeSelector model =
 withScrollSelector : String -> Model -> Model
 withScrollSelector scrollSelector model =
     { model | scrollSelector = Just scrollSelector }
-
-
-withNameBg : Bool -> Model -> Model
-withNameBg showNameTagBg model =
-    { model | showNameTagBg = showNameTagBg }
-
-
-withoutName : Model -> Model
-withoutName model =
-    { model | showNameTag = False }
-
-
-withoutYouLabel : Model -> Model
-withoutYouLabel model =
-    { model | showYouLabel = False }
-
-
-withImageSize : String -> Model -> Model
-withImageSize imageSize model =
-    { model | imageSize = imageSize }
 
 
 view : Translation.Translators -> Eos.Name -> Profile.Basic profile -> Model -> Html Msg

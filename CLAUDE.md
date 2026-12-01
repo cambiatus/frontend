@@ -36,8 +36,8 @@ The app has two session types:
 ### Page Structure
 Pages are organized in `src/elm/Page/` with subdirectories for feature areas:
 - `Page/Community/` - Community pages (about, objectives, invite, transfers). Admin settings live in the LiveView `/app` panel; their old routes render `Page/AdminMoved.elm`
-- `Page/Dashboard.elm` - Main user dashboard with claims and analysis
-- `Page/Profile/` - User profile and related features (KYC, contacts, claims)
+- `Page/MovedToApp.elm` - One friendly placeholder for every screen that moved to the new app (dashboard, profile and its editor, notifications, wallet history, transfers, claims, about, objectives, review). Its button opens the same screen via `/app/from-elm?path=`
+- `Page/Profile/` - Only KYC and add-contact are left in Elm
 - `Page/Shop.elm` - Commerce functionality
 - `Page/Register/` - Registration flow
 - `Page/Login.elm` - Authentication page
@@ -178,6 +178,5 @@ Run `yarn generate-graphql` to regenerate Elm types from GraphQL schema. This ta
 - `src/elm/Form.elm`: Form handling utilities
 - `src/elm/Icons.elm`: Icon definitions
 - `src/elm/Session/LoggedIn.elm`: Authenticated user session
-- `src/elm/Page/Dashboard.elm`: Dashboard page implementation
 
 Focus on specific functions or sections rather than reading entire files.

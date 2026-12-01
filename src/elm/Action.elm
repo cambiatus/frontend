@@ -1,9 +1,9 @@
 module Action exposing
     ( Action, Objective
-    , Id, idFromInt, idFromString, idToInt, idToString
-    , ObjectiveId, objectiveIdSelectionSet, objectiveIdFromInt, objectiveIdToInt
+    , Id, idFromInt, idToInt
+    , ObjectiveId, objectiveIdFromInt, objectiveIdToInt
     , isClosed, isPastDeadline, isObjectiveClosed, daysLeft, limitNotice
-    , selectionSet, selectionSetWithoutEligibility
+    , selectionSet
     , Msg, update, ExternalMsg(..), msgToString, jsAddressToMsg
     , viewCard
     )
@@ -21,12 +21,12 @@ module Action exposing
 
 #### Action Ids
 
-@docs Id, idFromInt, idFromString, idToInt, idToString
+@docs Id, idFromInt, idToInt
 
 
 #### Objective Ids
 
-@docs ObjectiveId, objectiveIdSelectionSet, objectiveIdFromInt, objectiveIdToInt
+@docs ObjectiveId, objectiveIdFromInt, objectiveIdToInt
 
 
 ## Helper functions
@@ -36,7 +36,7 @@ module Action exposing
 
 ## GraphQL & EOS
 
-@docs selectionSet, selectionSetWithoutEligibility
+@docs selectionSet
 
 
 ## Claiming actions
@@ -442,17 +442,6 @@ selectionSet =
         |> SelectionSet.with (Cambiatus.Object.Action.myClaimEligibility claimEligibilitySelectionSet)
 
 
-{-| The same as `selectionSet`, but without the claim limit fields. Use it where the
-eligibility isn't needed (for example, on claim pages), so those queries don't depend on the
-eligibility resolver.
--}
-selectionSetWithoutEligibility : SelectionSet Action Cambiatus.Object.Action
-selectionSetWithoutEligibility =
-    actionFieldsSelectionSet
-        |> SelectionSet.hardcoded Nothing
-        |> SelectionSet.hardcoded Nothing
-
-
 actionFieldsSelectionSet : SelectionSet (Maybe Int -> Maybe ClaimEligibility -> Action) Cambiatus.Object.Action
 actionFieldsSelectionSet =
     SelectionSet.succeed Action
@@ -674,17 +663,6 @@ idToInt (Id id) =
 idFromInt : Int -> Id
 idFromInt id =
     Id id
-
-
-idToString : Id -> String
-idToString (Id id) =
-    String.fromInt id
-
-
-idFromString : String -> Maybe Id
-idFromString =
-    String.toInt
-        >> Maybe.map Id
 
 
 objectiveIdToInt : ObjectiveId -> Int

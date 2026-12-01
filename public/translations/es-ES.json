@@ -1692,5 +1692,60 @@
     "notice": "El 8 de diciembre Cambiatus se muda a la nueva app.",
     "action": "Abrir esta página en la nueva app",
     "dismiss": "Cerrar aviso"
+  },
+  "moved_to_app": {
+    "eyebrow": "Nueva app",
+    "account": "La misma cuenta. En este dispositivo, entras con tu **PIN** de siempre.",
+    "go": "Abrir en la nueva app",
+    "shop_hint": "La tienda sigue funcionando aquí.",
+    "shop_link": "Ir a la tienda",
+    "home": {
+      "title": "Tu inicio ahora está en la nueva app",
+      "body": "Saldo, transferencias, acciones y novedades en un solo lugar, más ligera y rápida."
+    },
+    "profile": {
+      "title": "Los perfiles ahora están en la nueva app",
+      "body": "Mira quién es quién en la comunidad, con sus ofertas y contribuciones."
+    },
+    "profile_editor": {
+      "title": "Edita tu perfil en la nueva app",
+      "body": "Foto, bio, contactos y dirección ahora se editan allí."
+    },
+    "notifications": {
+      "title": "Tus notificaciones pasaron a la nueva app",
+      "body": "Todo lo que pasó mientras no estabas te espera allí."
+    },
+    "wallet": {
+      "title": "Tu historial pasó a la nueva app",
+      "body": "Todas las transferencias que enviaste y recibiste, con filtros más claros."
+    },
+    "transfer_form": {
+      "title": "Las transferencias se hacen en la nueva app",
+      "body": "Envía a cualquier persona de la comunidad en pocos toques."
+    },
+    "transfer_details": {
+      "title": "Esta transferencia está en la nueva app",
+      "body": "Ábrela allí para ver el monto, quién envió, quién recibió y el mensaje."
+    },
+    "claim": {
+      "title": "Este reclamo está en la nueva app",
+      "body": "Ábrelo allí para seguir los votos y la prueba."
+    },
+    "my_claims": {
+      "title": "Tus reclamos pasaron a la nueva app",
+      "body": "Sigue cada reclamo que hiciste y cómo va la votación."
+    },
+    "about": {
+      "title": "Conoce la comunidad en la nueva app",
+      "body": "Su historia, su moneda y cómo participar, todo allí ahora."
+    },
+    "objectives": {
+      "title": "Objetivos y acciones están en la nueva app",
+      "body": "Encuentra una acción, participa y pide tu recompensa allí."
+    },
+    "review": {
+      "title": "Los reclamos se evalúan en la nueva app",
+      "body": "Vota los reclamos de tu comunidad allí, uno por uno."
+    }
   }
 }

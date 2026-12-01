@@ -47,10 +47,14 @@ config =
     , NoDebug.TodoOrToString.rule
     , NoUnused.Variables.rule
     , NoUnused.Modules.rule
+        |> ignoreElmBookLibrary
     , NoUnused.CustomTypeConstructors.rule []
+        |> ignoreElmBookLibrary
     , NoUnused.CustomTypeConstructorArgs.rule
+        |> ignoreElmBookLibrary
     , NoUnused.Dependencies.rule
     , NoUnused.Exports.rule
+        |> ignoreElmBookLibrary
     , NoBooleanCase.rule
     , NoExposingEverything.rule
     , NoMissingTypeAnnotation.rule
@@ -97,3 +101,14 @@ config =
     ]
         -- Ignore generated code
         |> List.map (Rule.ignoreErrorsForDirectories [ "src/elm/Cambiatus", "src/elm/Select" ])
+
+
+{-| The form fields and view components are also a library the elm-book shows, and
+elm-review does not read the book. Many of them were used only by screens that moved to
+the new app, so unused-code rules skip them rather than strip what the book needs.
+-}
+ignoreElmBookLibrary : Rule -> Rule
+ignoreElmBookLibrary rule =
+    rule
+        |> Rule.ignoreErrorsForDirectories [ "src/elm/Form", "src/elm/View" ]
+        |> Rule.ignoreErrorsForFiles [ "src/elm/Form.elm", "src/elm/Utils.elm" ]
