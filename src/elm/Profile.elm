@@ -6,13 +6,10 @@ module Profile exposing
     , ProfileForm
     , minimalSelectionSet
     , mutation
-    , mutationWith
     , profileToForm
     , query
     , selectionSet
     , upsertKycMutation
-    , userContactSelectionSet
-    , viewEmpty
     , viewProfileNameTag
     )
 
@@ -34,7 +31,7 @@ import Eos.Account as Eos
 import Graphql.Operation exposing (RootMutation, RootQuery)
 import Graphql.OptionalArgument exposing (OptionalArgument(..))
 import Graphql.SelectionSet as SelectionSet exposing (SelectionSet, with)
-import Html exposing (Html, div, p, text)
+import Html exposing (Html, p, text)
 import Html.Attributes exposing (class, classList)
 import Kyc exposing (ProfileKyc)
 import Markdown exposing (Markdown)
@@ -336,13 +333,3 @@ viewProfileName translators showYou loggedInAccount profile =
 
             Nothing ->
                 Eos.viewName profile.account
-
-
-viewEmpty : Translation.Translators -> Html msg
-viewEmpty translators =
-    div
-        []
-        [ p
-            [ class "uppercase text-gray-900 text-sm" ]
-            [ text (translators.t "profile.no_one") ]
-        ]

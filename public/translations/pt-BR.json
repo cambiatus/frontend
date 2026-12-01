@@ -1695,5 +1695,57 @@
     "notice": "Em 8 de dezembro o Cambiatus muda para o novo app.",
     "action": "Abrir esta página no novo app",
     "dismiss": "Fechar aviso"
+  },
+  "moved_to_app": {
+    "eyebrow": "Novo app",
+    "account": "Mesma conta. Neste aparelho, seu **PIN** de sempre já te deixa entrar.",
+    "deadline": "Faça a mudança até **8 de dezembro**: a partir desse dia, o Cambiatus funciona só no novo app.",
+    "go": "Abrir no novo app",
+    "shop_hint": "A loja continua funcionando aqui.",
+    "shop_link": "Ir para a loja",
+    "profile": {
+      "title": "Os perfis agora ficam no novo app",
+      "body": "Veja quem é quem na comunidade, com suas ofertas e contribuições."
+    },
+    "profile_editor": {
+      "title": "Edite seu perfil no novo app",
+      "body": "Foto, bio, contatos e endereço agora são editados lá."
+    },
+    "notifications": {
+      "title": "Suas notificações foram para o novo app",
+      "body": "Tudo o que aconteceu enquanto você estava fora está te esperando lá."
+    },
+    "wallet": {
+      "title": "Seu histórico foi para o novo app",
+      "body": "Todas as transferências que você enviou e recebeu, com filtros mais claros."
+    },
+    "transfer_form": {
+      "title": "As transferências agora são feitas no novo app",
+      "body": "Envie para qualquer pessoa da comunidade em poucos toques."
+    },
+    "transfer_details": {
+      "title": "Esta transferência está no novo app",
+      "body": "Abra lá para ver o valor, quem enviou, quem recebeu e a mensagem."
+    },
+    "claim": {
+      "title": "Esta reivindicação está no novo app",
+      "body": "Abra lá para acompanhar os votos e a comprovação."
+    },
+    "my_claims": {
+      "title": "Suas reivindicações foram para o novo app",
+      "body": "Acompanhe cada reivindicação que você fez e como está a votação."
+    },
+    "about": {
+      "title": "Conheça a comunidade no novo app",
+      "body": "A história, a moeda e como participar, tudo lá agora."
+    },
+    "objectives": {
+      "title": "Objetivos e ações estão no novo app",
+      "body": "Encontre uma ação, participe e peça sua recompensa por lá."
+    },
+    "review": {
+      "title": "As reivindicações são avaliadas no novo app",
+      "body": "Vote nas reivindicações da sua comunidade lá, uma por uma."
+    }
   }
 }

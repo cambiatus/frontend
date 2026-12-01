@@ -94,7 +94,6 @@ type alias Model =
     , contactModel : Contact.Model
     , showContactModal : Bool
     , inviteModalStatus : InviteModalStatus
-    , claimModalStatus : Claim.ModalStatus
     , copied : Bool
     , placeStatus : Maybe PlaceLocation.Status
     , addressNoteDismissed : Bool
@@ -111,19 +110,10 @@ hasModalsOpen model =
 
                 _ ->
                     True
-
-        isShowingClaimModal =
-            case model.claimModalStatus of
-                Claim.Closed ->
-                    False
-
-                _ ->
-                    True
     in
     model.showTransferFiltersModal
         || model.showContactModal
         || isShowingInviteModal
-        || isShowingClaimModal
 
 
 initModel : Shared -> Model
@@ -143,7 +133,6 @@ initModel shared =
     , contactModel = Contact.initSingle
     , showContactModal = False
     , inviteModalStatus = InviteModalClosed
-    , claimModalStatus = Claim.Closed
     , copied = False
     , placeStatus = Nothing
     , addressNoteDismissed = False

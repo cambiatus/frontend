@@ -1,7 +1,7 @@
 module Action exposing
     ( Action, Objective
-    , Id, idFromInt, idFromString, idToInt, idToString
-    , ObjectiveId, objectiveIdSelectionSet, objectiveIdFromInt, objectiveIdToInt
+    , Id, idFromInt, idToInt
+    , ObjectiveId, objectiveIdFromInt, objectiveIdToInt
     , isClosed, isPastDeadline, isObjectiveClosed, daysLeft, limitNotice
     , selectionSet, selectionSetWithoutEligibility
     , Msg, update, ExternalMsg(..), msgToString, jsAddressToMsg
@@ -21,12 +21,12 @@ module Action exposing
 
 #### Action Ids
 
-@docs Id, idFromInt, idFromString, idToInt, idToString
+@docs Id, idFromInt, idToInt
 
 
 #### Objective Ids
 
-@docs ObjectiveId, objectiveIdSelectionSet, objectiveIdFromInt, objectiveIdToInt
+@docs ObjectiveId, objectiveIdFromInt, objectiveIdToInt
 
 
 ## Helper functions
@@ -674,17 +674,6 @@ idToInt (Id id) =
 idFromInt : Int -> Id
 idFromInt id =
     Id id
-
-
-idToString : Id -> String
-idToString (Id id) =
-    String.fromInt id
-
-
-idFromString : String -> Maybe Id
-idFromString =
-    String.toInt
-        >> Maybe.map Id
 
 
 objectiveIdToInt : ObjectiveId -> Int

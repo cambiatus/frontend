@@ -5,13 +5,9 @@ module Profile.Contact exposing
     , Normalized
     , circularIcon
     , circularLinkWithGrayBg
-    , contactTypeTextColor
-    , contactTypeToIcon
-    , contactTypeToString
     , initMultiple
     , initSingle
     , selectionSet
-    , toHref
     , unwrap
     , update
     , view
@@ -882,28 +878,6 @@ toHref (Normalized { contactType, contact }) =
 
         Link ->
             href contact
-
-
-contactTypeTextColor : ContactType -> String
-contactTypeTextColor contactType =
-    case contactType of
-        Phone ->
-            "text-phone"
-
-        Instagram ->
-            "text-instagram"
-
-        Telegram ->
-            "text-telegram"
-
-        Whatsapp ->
-            "text-whatsapp"
-
-        Email ->
-            "text-orange-300"
-
-        Link ->
-            "text-orange-300"
 
 
 viewInput : Translators -> Basic -> Html Msg

@@ -1,7 +1,6 @@
 module Api exposing
     ( communityInvite
     , getBalances
-    , getFromBlockchain
     , uploadImage
     )
 
@@ -49,15 +48,6 @@ blockchainUrl { endpoints } paths queryParams =
     Url.Builder.crossOrigin endpoints.eosio
         ("v1" :: paths)
         queryParams
-
-
-getFromBlockchain : Shared -> Eos.TableQuery -> Decode.Decoder a -> (Result Http.Error a -> msg) -> Cmd msg
-getFromBlockchain shared query decoder toMsg =
-    Http.post
-        { url = blockchainUrl shared [ "chain", "get_table_rows" ] []
-        , body = Eos.encodeTableQuery query |> Http.jsonBody
-        , expect = Http.expectJson toMsg decoder
-        }
 
 
 

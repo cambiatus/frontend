@@ -2,17 +2,14 @@ module Profile.Summary exposing
     ( Model
     , Msg
     , init
-    , initMany
     , msgToString
     , update
     , view
     , withImageSize
-    , withNameBg
     , withPreventScrolling
     , withRelativeSelector
     , withScrollSelector
     , withoutName
-    , withoutYouLabel
     )
 
 import Avatar
@@ -67,12 +64,6 @@ init isLarge =
     }
 
 
-initMany : Bool -> Int -> List Model
-initMany isLarge amount =
-    init isLarge
-        |> List.repeat amount
-
-
 
 -- UPDATE
 
@@ -115,19 +106,9 @@ withScrollSelector scrollSelector model =
     { model | scrollSelector = Just scrollSelector }
 
 
-withNameBg : Bool -> Model -> Model
-withNameBg showNameTagBg model =
-    { model | showNameTagBg = showNameTagBg }
-
-
 withoutName : Model -> Model
 withoutName model =
     { model | showNameTag = False }
-
-
-withoutYouLabel : Model -> Model
-withoutYouLabel model =
-    { model | showYouLabel = False }
 
 
 withImageSize : String -> Model -> Model
