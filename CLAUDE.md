@@ -179,5 +179,6 @@ Run `yarn generate-graphql` to regenerate Elm types from GraphQL schema. This ta
 - `src/elm/Form.elm`: Form handling utilities
 - `src/elm/Icons.elm`: Icon definitions
 - `src/elm/Session/LoggedIn.elm`: Authenticated user session
+- `src/elm/Page/Dashboard.elm`: Dashboard page implementation
 
 Focus on specific functions or sections rather than reading entire files.
