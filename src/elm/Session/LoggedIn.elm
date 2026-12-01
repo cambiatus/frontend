@@ -16,6 +16,7 @@ module Session.LoggedIn exposing
     , maybeInitWith
     , msgToString
     , mutation
+    , permissions
     , profile
     , query
     , subscriptions
@@ -602,7 +603,6 @@ viewPageBody ({ shared } as model) profile_ page content =
             , Join
 
             -- Screens that moved to the new app only show `Page.MovedToApp`
-            , Dashboard
             , CommunityAbout
             , CommunityObjectives
             , Claim
@@ -2960,6 +2960,15 @@ codeOfConductVersion =
 profile : Model -> Maybe Profile.Model
 profile model =
     RemoteData.toMaybe model.profile
+
+
+{-| All the permissions the logged in user has, through their roles
+-}
+permissions : Model -> List Permission
+permissions model =
+    profile model
+        |> Maybe.map (.roles >> List.concatMap .permissions)
+        |> Maybe.withDefault []
 
 
 

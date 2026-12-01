@@ -3,22 +3,36 @@ module Claim exposing
     , ClaimId
     , ClaimStatus(..)
     , Model
+    , Paginated
+    , claimPaginatedSelectionSet
     , hidesValidatorNames
     , isValidated
     , isVotable
+    , paginatedPageInfo
+    , paginatedToList
     , viewHiddenValidator
     )
 
 import Action exposing (Action)
+import Api.Relay as Relay
 import Avatar
+import Cambiatus.Enum.ClaimStatus as ClaimStatus
 import Cambiatus.Enum.Permission as Permission exposing (Permission)
+import Cambiatus.Object
+import Cambiatus.Object.Check as Check
+import Cambiatus.Object.Claim as Claim
+import Cambiatus.Object.ClaimConnection
+import Cambiatus.Object.ClaimEdge
 import Cambiatus.Scalar exposing (DateTime)
 import Eos.Account as Eos
+import Graphql.OptionalArgument exposing (OptionalArgument(..))
+import Graphql.SelectionSet as SelectionSet exposing (SelectionSet, with)
 import Html exposing (Html, div, p, text)
 import Html.Attributes exposing (class)
 import Profile
 import Time
 import Translation
+import Utils
 
 
 type alias Model =
@@ -37,6 +51,7 @@ type ClaimStatus
     = Approved
     | Rejected
     | Pending
+    | Cancelled
 
 
 type alias ClaimId =
@@ -84,6 +99,146 @@ isVotable claim accountName permissions now =
         && not (isValidated claim accountName)
         && not (Action.isClosed claim.action now)
         && not claim.action.isCompleted
+
+
+
+-- GraphQL
+
+
+type alias Paginated =
+    { edges : Maybe (List (Maybe (Relay.Edge Model)))
+    , pageInfo : Relay.PageInfo
+    , count : Maybe Int
+    }
+
+
+claimPaginatedSelectionSet : Time.Posix -> SelectionSet Paginated Cambiatus.Object.ClaimConnection
+claimPaginatedSelectionSet now =
+    SelectionSet.succeed Paginated
+        |> with (Cambiatus.Object.ClaimConnection.edges (claimEdgeSelectionSet now))
+        |> with (Cambiatus.Object.ClaimConnection.pageInfo Relay.pageInfoSelectionSet)
+        |> with Cambiatus.Object.ClaimConnection.count
+
+
+claimEdgeSelectionSet : Time.Posix -> SelectionSet (Relay.Edge Model) Cambiatus.Object.ClaimEdge
+claimEdgeSelectionSet now =
+    SelectionSet.succeed Relay.Edge
+        |> with Cambiatus.Object.ClaimEdge.cursor
+        |> with (Cambiatus.Object.ClaimEdge.node (selectionSet now))
+
+
+selectionSet : Time.Posix -> SelectionSet Model Cambiatus.Object.Claim
+selectionSet now =
+    SelectionSet.succeed Model
+        |> with Claim.id
+        |> with (SelectionSet.map claimStatusMap Claim.status)
+        |> with (Claim.claimer Profile.minimalSelectionSet)
+        |> with (Claim.action Action.selectionSetWithoutEligibility)
+        |> with (Claim.checks (\_ -> { input = Absent }) checkSelectionSet)
+        |> with Claim.createdAt
+        |> with (SelectionSet.map emptyStringToNothing Claim.proofPhoto)
+        |> with (SelectionSet.map emptyStringToNothing Claim.proofCode)
+        |> SelectionSet.map
+            (\claim ->
+                case claim.status of
+                    Pending ->
+                        if claim.action.isCompleted then
+                            { claim | status = Cancelled }
+
+                        else if claim.action.usagesLeft == 0 && claim.action.usages > 0 then
+                            { claim | status = Cancelled }
+
+                        else
+                            case claim.action.deadline of
+                                Nothing ->
+                                    claim
+
+                                Just deadline ->
+                                    if Time.posixToMillis (Utils.fromDateTime deadline) < Time.posixToMillis now then
+                                        { claim | status = Cancelled }
+
+                                    else
+                                        claim
+
+                    _ ->
+                        claim
+            )
+
+
+emptyStringToNothing : Maybe String -> Maybe String
+emptyStringToNothing maybeString =
+    maybeString
+        |> Maybe.andThen
+            (\s ->
+                if String.isEmpty s then
+                    Nothing
+
+                else
+                    Just s
+            )
+
+
+claimStatusMap : ClaimStatus.ClaimStatus -> ClaimStatus
+claimStatusMap v =
+    case v of
+        ClaimStatus.Approved ->
+            Approved
+
+        ClaimStatus.Rejected ->
+            Rejected
+
+        ClaimStatus.Pending ->
+            Pending
+
+
+checkSelectionSet : SelectionSet Check Cambiatus.Object.Check
+checkSelectionSet =
+    SelectionSet.succeed Check
+        |> with Check.isVerified
+        |> with (Check.validator Profile.minimalSelectionSet)
+
+
+paginatedToList : Maybe Paginated -> List Model
+paginatedToList maybeObj =
+    let
+        toMaybeEdges : Maybe Paginated -> Maybe (List (Maybe (Relay.Edge Model)))
+        toMaybeEdges maybeConn =
+            Maybe.andThen
+                (\a -> a.edges)
+                maybeConn
+
+        toEdges : Maybe (List (Maybe (Relay.Edge Model))) -> List (Maybe (Relay.Edge Model))
+        toEdges maybeEdges =
+            Maybe.withDefault
+                []
+                maybeEdges
+
+        toMaybeNodes : List (Maybe (Relay.Edge Model)) -> List (Maybe Model)
+        toMaybeNodes edges =
+            List.map
+                (\a ->
+                    Maybe.andThen
+                        (\b -> b.node)
+                        a
+                )
+                edges
+
+        toNodes : List (Maybe Model) -> List Model
+        toNodes maybeNodes =
+            List.filterMap identity maybeNodes
+    in
+    maybeObj
+        |> toMaybeEdges
+        |> toEdges
+        |> toMaybeNodes
+        |> toNodes
+
+
+paginatedPageInfo : Maybe Paginated -> Maybe Relay.PageInfo
+paginatedPageInfo maybePaginated =
+    Maybe.map
+        (\a -> a.pageInfo)
+        maybePaginated
 
 
 {-| Whether the viewer should see "A validator" instead of validator profiles:

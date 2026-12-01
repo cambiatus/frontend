@@ -23,8 +23,7 @@ import Url exposing (Url)
 
 
 type Screen
-    = Home
-    | Profile
+    = Profile
     | ProfileEditor
     | Notifications
     | Wallet
@@ -42,9 +41,6 @@ type Screen
 loggedInPage : Screen -> LoggedIn.Page
 loggedInPage screen =
     case screen of
-        Home ->
-            LoggedIn.Dashboard
-
         Profile ->
             LoggedIn.Profile
 
@@ -82,9 +78,6 @@ loggedInPage screen =
 screenKey : Screen -> String
 screenKey screen =
     case screen of
-        Home ->
-            "home"
-
         Profile ->
             "profile"
 
@@ -147,6 +140,11 @@ view session url screen =
                 , div [ class "mt-4" ] [ NewAppCallout.viewEyebrow (t "moved_to_app.eyebrow") ]
                 , h1 [ class "text-lg md:text-xl font-bold", style "text-wrap" "balance" ] [ text title ]
                 , p [ class "mt-3 text-[#D7E6D2]" ] [ text (t ("moved_to_app." ++ key ++ ".body")) ]
+                , p
+                    [ id "moved-to-app-deadline"
+                    , class "mt-5 rounded bg-black bg-opacity-25 border-l-4 border-[#FFE400] px-4 py-3 text-left text-white"
+                    ]
+                    (NewAppCallout.viewEmphasised (t "moved_to_app.deadline"))
                 , p [ class "mt-3 text-sm text-[#D7E6D2]" ]
                     (NewAppCallout.viewEmphasised (t "moved_to_app.account"))
 

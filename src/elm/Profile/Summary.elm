@@ -5,8 +5,11 @@ module Profile.Summary exposing
     , msgToString
     , update
     , view
+    , withImageSize
+    , withPreventScrolling
     , withRelativeSelector
     , withScrollSelector
+    , withoutName
     )
 
 import Avatar
@@ -84,6 +87,11 @@ update msg model =
             { model | isExpanded = False }
 
 
+withPreventScrolling : View.Components.PreventScroll -> Model -> Model
+withPreventScrolling preventScrolling model =
+    { model | preventScrolling = preventScrolling }
+
+
 
 -- VIEW
 
@@ -96,6 +104,16 @@ withRelativeSelector relativeSelector model =
 withScrollSelector : String -> Model -> Model
 withScrollSelector scrollSelector model =
     { model | scrollSelector = Just scrollSelector }
+
+
+withoutName : Model -> Model
+withoutName model =
+    { model | showNameTag = False }
+
+
+withImageSize : String -> Model -> Model
+withImageSize imageSize model =
+    { model | imageSize = imageSize }
 
 
 view : Translation.Translators -> Eos.Name -> Profile.Basic profile -> Model -> Html Msg

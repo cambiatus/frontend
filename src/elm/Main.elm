@@ -18,6 +18,7 @@ import Page.ComingSoon as ComingSoon
 import Page.Community.Invite as Invite
 import Page.Community.New as CommunityEditor
 import Page.Community.Selector as CommunitySelector
+import Page.Dashboard as Dashboard
 import Page.Join as Join
 import Page.Login as Login
 import Page.MovedToApp as MovedToApp
@@ -142,6 +143,7 @@ type Status
     | MovedToApp MovedToApp.Screen
     | CommunityEditor CommunityEditor.Model
     | CommunitySelector CommunitySelector.Model
+    | Dashboard Dashboard.Model
     | Login (Maybe Route) Login.Model
     | ProfileAddKyc ProfileAddKyc.Model
     | ProfileAddContact ProfileAddContact.Model
@@ -166,6 +168,7 @@ type Msg
     | ClickedDismissNewAppBanner
     | GotPageMsg (Page.Msg Msg)
     | GotCommunityEditorMsg CommunityEditor.Msg
+    | GotDashboardMsg Dashboard.Msg
     | GotLoginMsg Login.Msg
     | GotProfileAddKycMsg ProfileAddKyc.Msg
     | GotProfileAddContactMsg ProfileAddContact.Msg
@@ -316,6 +319,11 @@ update msg model =
                 >> updateLoggedInUResult CommunityEditor GotCommunityEditorMsg model
                 |> withLoggedIn
 
+        ( GotDashboardMsg subMsg, Dashboard subModel ) ->
+            Dashboard.update subMsg subModel
+                >> updateLoggedInUResult Dashboard GotDashboardMsg model
+                |> withLoggedIn
+
         ( GotProfileAddKycMsg subMsg, ProfileAddKyc subModel ) ->
             ProfileAddKyc.update subMsg subModel
                 >> updateLoggedInUResult ProfileAddKyc GotProfileAddKycMsg model
@@ -386,6 +394,10 @@ broadcast loggedIn broadcastMessage status =
     let
         maybeMsg =
             case status of
+                Dashboard _ ->
+                    Dashboard.receiveBroadcast broadcastMessage
+                        |> Maybe.map GotDashboardMsg
+
                 ProfileAddContact _ ->
                     ProfileAddContact.receiveBroadcast broadcastMessage
                         |> Maybe.map GotProfileAddContactMsg
@@ -726,6 +738,9 @@ statusToRoute status session =
 
         CommunitySelector subModel ->
             Just (Route.CommunitySelector subModel.maybeRedirect)
+
+        Dashboard _ ->
+            Just Route.Dashboard
 
         Login maybeRedirect _ ->
             let
@@ -1107,7 +1122,9 @@ changeRouteTo maybeRoute model =
             moved MovedToApp.MyClaims
 
         Just Route.Dashboard ->
-            moved MovedToApp.Home
+            Dashboard.init
+                >> updateStatusWith Dashboard GotDashboardMsg model
+                |> withLoggedIn Route.Dashboard
 
         Just Route.CommunityAbout ->
             moved MovedToApp.About
@@ -1148,6 +1165,10 @@ jsAddressToMsg address val =
         "GotLoginMsg" :: rAddress ->
             Maybe.map GotLoginMsg
                 (Login.jsAddressToMsg rAddress val)
+
+        "GotDashboardMsg" :: rAddress ->
+            Maybe.map GotDashboardMsg
+                (Dashboard.jsAddressToMsg rAddress val)
 
         "GotCommunityEditorMsg" :: rAddress ->
             Maybe.map GotCommunityEditorMsg
@@ -1192,6 +1213,9 @@ msgToString msg =
 
         GotCommunityEditorMsg subMsg ->
             "GotCommunityEditorMsg" :: CommunityEditor.msgToString subMsg
+
+        GotDashboardMsg subMsg ->
+            "GotDashboardMsg" :: Dashboard.msgToString subMsg
 
         GotLoginMsg subMsg ->
             "GotLoginMsg" :: Login.msgToString subMsg
@@ -1381,6 +1405,9 @@ viewStatus model =
 
         ProfileAddContact subModel ->
             viewLoggedIn subModel LoggedIn.ProfileAddContact GotProfileAddContactMsg ProfileAddContact.view
+
+        Dashboard subModel ->
+            viewLoggedIn subModel LoggedIn.Dashboard GotDashboardMsg Dashboard.view
 
         Shop _ subModel ->
             viewLoggedIn subModel LoggedIn.Shop GotShopMsg Shop.view

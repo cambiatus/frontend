@@ -3,7 +3,7 @@ module Action exposing
     , Id, idFromInt, idToInt
     , ObjectiveId, objectiveIdFromInt, objectiveIdToInt
     , isClosed, isPastDeadline, isObjectiveClosed, daysLeft, limitNotice
-    , selectionSet
+    , selectionSet, selectionSetWithoutEligibility
     , Msg, update, ExternalMsg(..), msgToString, jsAddressToMsg
     , viewCard
     )
@@ -36,7 +36,7 @@ module Action exposing
 
 ## GraphQL & EOS
 
-@docs selectionSet
+@docs selectionSet, selectionSetWithoutEligibility
 
 
 ## Claiming actions
@@ -440,6 +440,17 @@ selectionSet =
     actionFieldsSelectionSet
         |> SelectionSet.with Cambiatus.Object.Action.maxClaimsPerAccount
         |> SelectionSet.with (Cambiatus.Object.Action.myClaimEligibility claimEligibilitySelectionSet)
+
+
+{-| The same as `selectionSet`, but without the claim limit fields. Use it where the
+eligibility isn't needed (for example, on claim pages), so those queries don't depend on the
+eligibility resolver.
+-}
+selectionSetWithoutEligibility : SelectionSet Action Cambiatus.Object.Action
+selectionSetWithoutEligibility =
+    actionFieldsSelectionSet
+        |> SelectionSet.hardcoded Nothing
+        |> SelectionSet.hardcoded Nothing
 
 
 actionFieldsSelectionSet : SelectionSet (Maybe Int -> Maybe ClaimEligibility -> Action) Cambiatus.Object.Action

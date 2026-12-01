@@ -1695,13 +1695,10 @@
   "moved_to_app": {
     "eyebrow": "New app",
     "account": "Same account. On this device, your usual **PIN** gets you in.",
+    "deadline": "Make the move before **8 December**: from that day on, Cambiatus only works in the new app.",
     "go": "Open in the new app",
     "shop_hint": "The shop still works here.",
     "shop_link": "Go to the shop",
-    "home": {
-      "title": "Your home is in the new app now",
-      "body": "Balance, transfers, actions and news, all in one place, lighter and faster."
-    },
     "profile": {
       "title": "Profiles now live in the new app",
       "body": "See who's who in the community, with their offers and contributions."

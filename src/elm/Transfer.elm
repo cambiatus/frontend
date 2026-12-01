@@ -4,6 +4,7 @@ module Transfer exposing
     , QueryTransfers
     , Transfer
     , encodeEosActionData
+    , getTransfers
     , transferQuery
     , transfersUserQuery
     )
@@ -140,6 +141,45 @@ transfersUserQuery : Eos.Name -> (User.TransfersOptionalArguments -> User.Transf
 transfersUserQuery name paginateArgs =
     profileTransfersSelectionSet paginateArgs
         |> Cambiatus.Query.user { account = Eos.nameToString name }
+
+
+getTransfers : Maybe { t | transfers : Maybe ConnectionTransfer } -> List Transfer
+getTransfers maybeObj =
+    let
+        toMaybeConn : Maybe { t | transfers : Maybe ConnectionTransfer } -> Maybe ConnectionTransfer
+        toMaybeConn maybeObj_ =
+            Maybe.andThen
+                (\a -> a.transfers)
+                maybeObj_
+
+        toMaybeEdges : Maybe ConnectionTransfer -> Maybe (List (Maybe EdgeTransfer))
+        toMaybeEdges maybeConn =
+            Maybe.andThen
+                (\a -> a.edges)
+                maybeConn
+
+        toEdges : Maybe (List (Maybe EdgeTransfer)) -> List (Maybe EdgeTransfer)
+        toEdges maybeEdges =
+            Maybe.withDefault
+                []
+                maybeEdges
+
+        toMaybeNodes : List (Maybe EdgeTransfer) -> List (Maybe Transfer)
+        toMaybeNodes edges =
+            List.map (\a -> Maybe.andThen (\b -> b.node) a) edges
+
+        toNodes : List (Maybe Transfer) -> List Transfer
+        toNodes maybeNodes =
+            List.filterMap
+                identity
+                maybeNodes
+    in
+    maybeObj
+        |> toMaybeConn
+        |> toMaybeEdges
+        |> toEdges
+        |> toMaybeNodes
+        |> toNodes
 
 
 transferQuery : Int -> SelectionSet (Maybe Transfer) RootQuery

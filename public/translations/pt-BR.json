@@ -1699,13 +1699,10 @@
   "moved_to_app": {
     "eyebrow": "Novo app",
     "account": "Mesma conta. Neste aparelho, seu **PIN** de sempre já te deixa entrar.",
+    "deadline": "Faça a mudança até **8 de dezembro**: a partir desse dia, o Cambiatus funciona só no novo app.",
     "go": "Abrir no novo app",
     "shop_hint": "A loja continua funcionando aqui.",
     "shop_link": "Ir para a loja",
-    "home": {
-      "title": "Sua página inicial agora fica no novo app",
-      "body": "Saldo, transferências, ações e novidades num lugar só, mais leve e rápido."
-    },
     "profile": {
       "title": "Os perfis agora ficam no novo app",
       "body": "Veja quem é quem na comunidade, com suas ofertas e contribuições."
